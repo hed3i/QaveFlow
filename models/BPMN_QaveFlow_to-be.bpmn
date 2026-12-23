@@ -1,0 +1,358 @@
+<?xml version='1.0' encoding='utf-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_QaveFlow" targetNamespace="urn:qaveflow:business">
+  <bpmn:collaboration id="Collaboration">
+    <bpmn:participant id="Client" name="Клиент" processRef="ClientProcess" />
+    <bpmn:participant id="Cafe" name="QaveFlow" processRef="CafeProcess" />
+    <bpmn:messageFlow id="OrderMessage" name="Заказ" sourceRef="ClientSend" targetRef="CafeStart" />
+    <bpmn:messageFlow id="ReadyMessage" name="Готовность" sourceRef="BarReady" targetRef="ClientWait" />
+  </bpmn:collaboration>
+  <bpmn:process id="ClientProcess" name="Заказ клиента" isExecutable="false">
+    <bpmn:startEvent id="ClientStart" name="Нужен напиток" />
+    <bpmn:exclusiveGateway id="Channel" name="Канал заказа?" />
+    <bpmn:userTask id="ClientPwa" name="Выбрать напитки в PWA" />
+    <bpmn:userTask id="ClientHall" name="Назвать заказ на стойке" />
+    <bpmn:exclusiveGateway id="ClientMerge" name="" />
+    <bpmn:sendTask id="ClientSend" name="Передать заказ" />
+    <bpmn:intermediateCatchEvent id="ClientWait" name="Получить статус готовности">
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:userTask id="ClientTake" name="Получить напитки" />
+    <bpmn:endEvent id="ClientEnd" name="Заказ получен" />
+    <bpmn:sequenceFlow id="g1" sourceRef="ClientStart" targetRef="Channel" />
+    <bpmn:sequenceFlow id="g2" sourceRef="Channel" targetRef="ClientPwa" name="PWA" />
+    <bpmn:sequenceFlow id="g3" sourceRef="Channel" targetRef="ClientHall" name="Зал" />
+    <bpmn:sequenceFlow id="g4" sourceRef="ClientPwa" targetRef="ClientMerge" />
+    <bpmn:sequenceFlow id="g5" sourceRef="ClientHall" targetRef="ClientMerge" />
+    <bpmn:sequenceFlow id="g6" sourceRef="ClientMerge" targetRef="ClientSend" />
+    <bpmn:sequenceFlow id="g7" sourceRef="ClientSend" targetRef="ClientWait" />
+    <bpmn:sequenceFlow id="g8" sourceRef="ClientWait" targetRef="ClientTake" />
+    <bpmn:sequenceFlow id="g9" sourceRef="ClientTake" targetRef="ClientEnd" />
+  </bpmn:process>
+  <bpmn:process id="CafeProcess" name="Обслуживание заказа и работа управляющего" isExecutable="false">
+    <bpmn:laneSet id="CafeLanes">
+      <bpmn:lane id="System" name="Система QaveFlow">
+        <bpmn:flowNodeRef>CafeStart</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Register</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Queue</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Writeoff</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Stock</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Split</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Alert</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>AlertEnd</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Barista" name="Бариста">
+        <bpmn:flowNodeRef>Take</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Confirm</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Cook</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ReadyMerge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>BarReady</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Give</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>CafeEnd</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Manager" name="Управляющий">
+        <bpmn:flowNodeRef>ReportStart</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Sales</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Staff</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ReportEnd</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>AlertView</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ViewEnd</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>AlertReviewStart</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>AlertView</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ViewEnd</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="CafeStart" name="Заказ поступил">
+      <bpmn:messageEventDefinition />
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="Register" name="Зарегистрировать заказ" />
+    <bpmn:serviceTask id="Queue" name="Добавить в очередь KDS" />
+    <bpmn:serviceTask id="Writeoff" name="Списать ингредиенты по техкарте" />
+    <bpmn:exclusiveGateway id="Stock" name="Остаток ниже порога?" />
+    <bpmn:parallelGateway id="Split" name="" />
+    <bpmn:serviceTask id="Alert" name="Создать уведомление о пороге" />
+    <bpmn:userTask id="Take" name="Открыть заказ в KDS" />
+    <bpmn:userTask id="Confirm" name="Подтвердить заказ" />
+    <bpmn:userTask id="Cook" name="Приготовить напитки" />
+    <bpmn:exclusiveGateway id="ReadyMerge" name="" />
+    <bpmn:userTask id="BarReady" name="Отметить готовность" />
+    <bpmn:userTask id="Give" name="Выдать заказ" />
+    <bpmn:endEvent id="CafeEnd" name="Заказ выдан" />
+    <bpmn:endEvent id="AlertEnd" name="Уведомление создано" />
+    <bpmn:startEvent id="ReportStart" name="Запрос управляющего" />
+    <bpmn:userTask id="Sales" name="Просмотреть число проданных напитков" />
+    <bpmn:userTask id="Staff" name="Просмотреть список бариста" />
+    <bpmn:endEvent id="ReportEnd" name="Просмотр завершён" />
+    <bpmn:userTask id="AlertView" name="Просмотреть уведомления" />
+    <bpmn:endEvent id="ViewEnd" name="Просмотр завершён" />
+    <bpmn:sequenceFlow id="c1" sourceRef="CafeStart" targetRef="Register" />
+    <bpmn:sequenceFlow id="c2" sourceRef="Register" targetRef="Queue" />
+    <bpmn:sequenceFlow id="c3" sourceRef="Queue" targetRef="Take" />
+    <bpmn:sequenceFlow id="c4" sourceRef="Take" targetRef="Confirm" />
+    <bpmn:sequenceFlow id="c5" sourceRef="Confirm" targetRef="Cook" />
+    <bpmn:sequenceFlow id="c6" sourceRef="Cook" targetRef="Writeoff" />
+    <bpmn:sequenceFlow id="c7" sourceRef="Writeoff" targetRef="Stock" />
+    <bpmn:sequenceFlow id="c8" sourceRef="Stock" targetRef="Split" name="Да" />
+    <bpmn:sequenceFlow id="c9" sourceRef="Stock" targetRef="ReadyMerge" name="Нет" />
+    <bpmn:sequenceFlow id="c10" sourceRef="Split" targetRef="ReadyMerge" />
+    <bpmn:sequenceFlow id="c11" sourceRef="Split" targetRef="Alert" />
+    <bpmn:sequenceFlow id="c12" sourceRef="Alert" targetRef="AlertEnd" />
+    <bpmn:sequenceFlow id="c13" sourceRef="ReadyMerge" targetRef="BarReady" />
+    <bpmn:sequenceFlow id="c14" sourceRef="BarReady" targetRef="Give" />
+    <bpmn:sequenceFlow id="c15" sourceRef="Give" targetRef="CafeEnd" />
+    <bpmn:sequenceFlow id="m1" sourceRef="ReportStart" targetRef="Sales" />
+    <bpmn:sequenceFlow id="m2" sourceRef="Sales" targetRef="Staff" />
+    <bpmn:sequenceFlow id="m3" sourceRef="Staff" targetRef="ReportEnd" />
+    <bpmn:sequenceFlow id="m4" sourceRef="AlertView" targetRef="ViewEnd" />
+    <bpmn:startEvent id="AlertReviewStart" name="Запрос уведомлений" />
+    <bpmn:sequenceFlow id="m5" sourceRef="AlertReviewStart" targetRef="AlertView" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram">
+    <bpmndi:BPMNPlane id="Plane" bpmnElement="Collaboration">
+      <bpmndi:BPMNShape id="Shape_Client" bpmnElement="Client" isHorizontal="true">
+        <dc:Bounds x="160" y="50" width="1420" height="190" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Cafe" bpmnElement="Cafe" isHorizontal="true">
+        <dc:Bounds x="160" y="260" width="1420" height="470" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_System" bpmnElement="System" isHorizontal="true">
+        <dc:Bounds x="190" y="260" width="1390" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Barista" bpmnElement="Barista" isHorizontal="true">
+        <dc:Bounds x="190" y="400" width="1390" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Manager" bpmnElement="Manager" isHorizontal="true">
+        <dc:Bounds x="190" y="560" width="1390" height="170" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_ClientStart" bpmnElement="ClientStart">
+        <dc:Bounds x="210" y="120" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Channel" bpmnElement="Channel" isMarkerVisible="true">
+        <dc:Bounds x="290" y="113" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_ClientPwa" bpmnElement="ClientPwa">
+        <dc:Bounds x="390" y="85" width="140" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_ClientHall" bpmnElement="ClientHall">
+        <dc:Bounds x="390" y="175" width="140" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_ClientMerge" bpmnElement="ClientMerge" isMarkerVisible="true">
+        <dc:Bounds x="580" y="113" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_ClientSend" bpmnElement="ClientSend">
+        <dc:Bounds x="680" y="108" width="140" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_ClientWait" bpmnElement="ClientWait">
+        <dc:Bounds x="880" y="120" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_ClientTake" bpmnElement="ClientTake">
+        <dc:Bounds x="980" y="108" width="140" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_ClientEnd" bpmnElement="ClientEnd">
+        <dc:Bounds x="1170" y="120" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_CafeStart" bpmnElement="CafeStart">
+        <dc:Bounds x="210" y="310" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Register" bpmnElement="Register">
+        <dc:Bounds x="280" y="298" width="140" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Queue" bpmnElement="Queue">
+        <dc:Bounds x="450" y="298" width="150" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Writeoff" bpmnElement="Writeoff">
+        <dc:Bounds x="740" y="298" width="160" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Stock" bpmnElement="Stock" isMarkerVisible="true">
+        <dc:Bounds x="940" y="303" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Split" bpmnElement="Split">
+        <dc:Bounds x="1040" y="303" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Alert" bpmnElement="Alert">
+        <dc:Bounds x="1130" y="298" width="170" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Take" bpmnElement="Take">
+        <dc:Bounds x="450" y="465" width="140" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Confirm" bpmnElement="Confirm">
+        <dc:Bounds x="620" y="465" width="140" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Cook" bpmnElement="Cook">
+        <dc:Bounds x="790" y="465" width="140" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_ReadyMerge" bpmnElement="ReadyMerge" isMarkerVisible="true">
+        <dc:Bounds x="1010" y="470" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_BarReady" bpmnElement="BarReady">
+        <dc:Bounds x="1100" y="465" width="140" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Give" bpmnElement="Give">
+        <dc:Bounds x="1290" y="465" width="130" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_CafeEnd" bpmnElement="CafeEnd">
+        <dc:Bounds x="1460" y="477" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_AlertEnd" bpmnElement="AlertEnd">
+        <dc:Bounds x="1350" y="310" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_ReportStart" bpmnElement="ReportStart">
+        <dc:Bounds x="210" y="640" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Sales" bpmnElement="Sales">
+        <dc:Bounds x="300" y="628" width="190" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Staff" bpmnElement="Staff">
+        <dc:Bounds x="540" y="628" width="170" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_ReportEnd" bpmnElement="ReportEnd">
+        <dc:Bounds x="760" y="640" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_AlertView" bpmnElement="AlertView">
+        <dc:Bounds x="940" y="628" width="170" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_ViewEnd" bpmnElement="ViewEnd">
+        <dc:Bounds x="1170" y="640" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_AlertReviewStart" bpmnElement="AlertReviewStart">
+        <dc:Bounds x="850" y="640" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_g1" bpmnElement="g1">
+        <di:waypoint x="246" y="138" />
+        <di:waypoint x="290" y="138" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_g2" bpmnElement="g2">
+        <di:waypoint x="315" y="113" />
+        <di:waypoint x="315" y="115" />
+        <di:waypoint x="390" y="115" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_g3" bpmnElement="g3">
+        <di:waypoint x="315" y="163" />
+        <di:waypoint x="315" y="205" />
+        <di:waypoint x="390" y="205" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_g4" bpmnElement="g4">
+        <di:waypoint x="530" y="115" />
+        <di:waypoint x="605" y="115" />
+        <di:waypoint x="605" y="113" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_g5" bpmnElement="g5">
+        <di:waypoint x="530" y="205" />
+        <di:waypoint x="605" y="205" />
+        <di:waypoint x="605" y="163" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_g6" bpmnElement="g6">
+        <di:waypoint x="630" y="138" />
+        <di:waypoint x="680" y="138" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_g7" bpmnElement="g7">
+        <di:waypoint x="820" y="138" />
+        <di:waypoint x="880" y="138" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_g8" bpmnElement="g8">
+        <di:waypoint x="916" y="138" />
+        <di:waypoint x="980" y="138" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_g9" bpmnElement="g9">
+        <di:waypoint x="1120" y="138" />
+        <di:waypoint x="1170" y="138" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_c1" bpmnElement="c1">
+        <di:waypoint x="246" y="328" />
+        <di:waypoint x="280" y="328" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_c2" bpmnElement="c2">
+        <di:waypoint x="420" y="328" />
+        <di:waypoint x="450" y="328" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_c3" bpmnElement="c3">
+        <di:waypoint x="525" y="358" />
+        <di:waypoint x="525" y="465" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_c4" bpmnElement="c4">
+        <di:waypoint x="590" y="495" />
+        <di:waypoint x="620" y="495" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_c5" bpmnElement="c5">
+        <di:waypoint x="760" y="495" />
+        <di:waypoint x="790" y="495" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_c6" bpmnElement="c6">
+        <di:waypoint x="860" y="465" />
+        <di:waypoint x="860" y="358" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_c7" bpmnElement="c7">
+        <di:waypoint x="900" y="328" />
+        <di:waypoint x="940" y="328" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_c8" bpmnElement="c8">
+        <di:waypoint x="990" y="328" />
+        <di:waypoint x="1040" y="328" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_c9" bpmnElement="c9">
+        <di:waypoint x="965" y="353" />
+        <di:waypoint x="965" y="495" />
+        <di:waypoint x="1010" y="495" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_c10" bpmnElement="c10">
+        <di:waypoint x="1065" y="353" />
+        <di:waypoint x="1065" y="445" />
+        <di:waypoint x="1035" y="445" />
+        <di:waypoint x="1035" y="470" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_c11" bpmnElement="c11">
+        <di:waypoint x="1090" y="328" />
+        <di:waypoint x="1130" y="328" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_c12" bpmnElement="c12">
+        <di:waypoint x="1300" y="328" />
+        <di:waypoint x="1350" y="328" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_c13" bpmnElement="c13">
+        <di:waypoint x="1060" y="495" />
+        <di:waypoint x="1100" y="495" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_c14" bpmnElement="c14">
+        <di:waypoint x="1240" y="495" />
+        <di:waypoint x="1290" y="495" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_c15" bpmnElement="c15">
+        <di:waypoint x="1420" y="495" />
+        <di:waypoint x="1460" y="495" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_m1" bpmnElement="m1">
+        <di:waypoint x="246" y="658" />
+        <di:waypoint x="300" y="658" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_m2" bpmnElement="m2">
+        <di:waypoint x="490" y="658" />
+        <di:waypoint x="540" y="658" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_m3" bpmnElement="m3">
+        <di:waypoint x="710" y="658" />
+        <di:waypoint x="760" y="658" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_m4" bpmnElement="m4">
+        <di:waypoint x="1110" y="658" />
+        <di:waypoint x="1170" y="658" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_m5" bpmnElement="m5">
+        <di:waypoint x="886" y="658" />
+        <di:waypoint x="940" y="658" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_OrderMessage" bpmnElement="OrderMessage">
+        <di:waypoint x="750" y="168" />
+        <di:waypoint x="750" y="245" />
+        <di:waypoint x="228" y="245" />
+        <di:waypoint x="228" y="310" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_ReadyMessage" bpmnElement="ReadyMessage">
+        <di:waypoint x="1170" y="465" />
+        <di:waypoint x="1170" y="415" />
+        <di:waypoint x="1320" y="415" />
+        <di:waypoint x="1320" y="250" />
+        <di:waypoint x="898" y="250" />
+        <di:waypoint x="898" y="156" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

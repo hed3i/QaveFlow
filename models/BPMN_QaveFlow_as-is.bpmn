@@ -1,0 +1,139 @@
+<?xml version='1.0' encoding='utf-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="AsIsDefinitions" targetNamespace="urn:qaveflow:asis">
+  <bpmn:collaboration id="AsIsCollaboration">
+    <bpmn:participant id="ExternalClient" name="Клиент" />
+    <bpmn:participant id="Cafe" name="Кофейня" processRef="ManualProcess" />
+    <bpmn:messageFlow id="Order" name="Заказ" sourceRef="ExternalClient" targetRef="Start" />
+    <bpmn:messageFlow id="Issue" name="Напитки" sourceRef="Finish" targetRef="ExternalClient" />
+  </bpmn:collaboration>
+  <bpmn:process id="ManualProcess" name="Обработка заказа до внедрения" isExecutable="false">
+    <bpmn:laneSet id="Lanes">
+      <bpmn:lane id="Bar" name="Бариста">
+        <bpmn:flowNodeRef>Start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Record</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Priority</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Prepare</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Give</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Finish</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Mgr" name="Управляющий">
+        <bpmn:flowNodeRef>Timer</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Excel</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Buy</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>StockEnd</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start" name="Заказ принят на стойке или в мессенджере">
+      <bpmn:messageEventDefinition />
+    </bpmn:startEvent>
+    <bpmn:manualTask id="Record" name="Записать заказ на бумаге" />
+    <bpmn:manualTask id="Priority" name="Определить приоритет" />
+    <bpmn:manualTask id="Prepare" name="Приготовить напитки" />
+    <bpmn:manualTask id="Give" name="Выдать заказ" />
+    <bpmn:endEvent id="Finish" name="Заказ выдан">
+      <bpmn:messageEventDefinition />
+    </bpmn:endEvent>
+    <bpmn:startEvent id="Timer" name="Раз в 2–3 дня">
+      <bpmn:timerEventDefinition />
+    </bpmn:startEvent>
+    <bpmn:manualTask id="Excel" name="Свести остатки в Excel" />
+    <bpmn:manualTask id="Buy" name="Определить объём закупки" />
+    <bpmn:endEvent id="StockEnd" name="Объём определён" />
+    <bpmn:sequenceFlow id="a1" sourceRef="Start" targetRef="Record" />
+    <bpmn:sequenceFlow id="a2" sourceRef="Record" targetRef="Priority" />
+    <bpmn:sequenceFlow id="a3" sourceRef="Priority" targetRef="Prepare" />
+    <bpmn:sequenceFlow id="a4" sourceRef="Prepare" targetRef="Give" />
+    <bpmn:sequenceFlow id="a5" sourceRef="Give" targetRef="Finish" />
+    <bpmn:sequenceFlow id="a6" sourceRef="Timer" targetRef="Excel" />
+    <bpmn:sequenceFlow id="a7" sourceRef="Excel" targetRef="Buy" />
+    <bpmn:sequenceFlow id="a8" sourceRef="Buy" targetRef="StockEnd" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="AsIsDiagram">
+    <bpmndi:BPMNPlane id="AsIsPlane" bpmnElement="AsIsCollaboration">
+      <bpmndi:BPMNShape id="S_ExternalClient" bpmnElement="ExternalClient" isHorizontal="true">
+        <dc:Bounds x="160" y="60" width="1420" height="130" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Cafe" bpmnElement="Cafe" isHorizontal="true">
+        <dc:Bounds x="160" y="230" width="1420" height="450" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Bar" bpmnElement="Bar" isHorizontal="true">
+        <dc:Bounds x="190" y="230" width="1390" height="220" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Mgr" bpmnElement="Mgr" isHorizontal="true">
+        <dc:Bounds x="190" y="450" width="1390" height="230" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Start" bpmnElement="Start">
+        <dc:Bounds x="220" y="345" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Record" bpmnElement="Record">
+        <dc:Bounds x="320" y="333" width="160" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Priority" bpmnElement="Priority">
+        <dc:Bounds x="540" y="333" width="150" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Prepare" bpmnElement="Prepare">
+        <dc:Bounds x="750" y="333" width="150" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Give" bpmnElement="Give">
+        <dc:Bounds x="960" y="333" width="140" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Finish" bpmnElement="Finish">
+        <dc:Bounds x="1160" y="345" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Timer" bpmnElement="Timer">
+        <dc:Bounds x="220" y="545" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Excel" bpmnElement="Excel">
+        <dc:Bounds x="320" y="533" width="160" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Buy" bpmnElement="Buy">
+        <dc:Bounds x="540" y="533" width="160" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_StockEnd" bpmnElement="StockEnd">
+        <dc:Bounds x="760" y="545" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="E_a1" bpmnElement="a1">
+        <di:waypoint x="256" y="363.0" />
+        <di:waypoint x="320" y="363.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_a2" bpmnElement="a2">
+        <di:waypoint x="480" y="363.0" />
+        <di:waypoint x="540" y="363.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_a3" bpmnElement="a3">
+        <di:waypoint x="690" y="363.0" />
+        <di:waypoint x="750" y="363.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_a4" bpmnElement="a4">
+        <di:waypoint x="900" y="363.0" />
+        <di:waypoint x="960" y="363.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_a5" bpmnElement="a5">
+        <di:waypoint x="1100" y="363.0" />
+        <di:waypoint x="1160" y="363.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_a6" bpmnElement="a6">
+        <di:waypoint x="256" y="563.0" />
+        <di:waypoint x="320" y="563.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_a7" bpmnElement="a7">
+        <di:waypoint x="480" y="563.0" />
+        <di:waypoint x="540" y="563.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_a8" bpmnElement="a8">
+        <di:waypoint x="700" y="563.0" />
+        <di:waypoint x="760" y="563.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_Order" bpmnElement="Order">
+        <di:waypoint x="238" y="190" />
+        <di:waypoint x="238" y="345" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_Issue" bpmnElement="Issue">
+        <di:waypoint x="1178" y="345" />
+        <di:waypoint x="1178" y="210" />
+        <di:waypoint x="1300" y="210" />
+        <di:waypoint x="1300" y="190" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
